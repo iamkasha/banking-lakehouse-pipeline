@@ -1,0 +1,63 @@
+version: 2
+
+sources:
+  - name: staging
+    schema: staging
+    tables:
+      - name: transactions
+      - name: accounts_history
+      - name: customers
+      - name: daily_transaction_summary
+      - name: fraud_indicators
+      - name: customer_360
+      - name: aml_alerts
+
+models:
+  - name: stg_transactions
+    description: "Cleaned, typed transactions from Gold Delta layer"
+    columns:
+      - name: transaction_id
+        tests: [unique, not_null]
+      - name: amount
+        tests:
+          - not_null
+          - dbt_utils.expression_is_true:
+              expression: "> 0"
+      - name: status
+        tests:
+          - accepted_values:
+              values: [completed, pending, failed, reversed, unknown]
+      - name: transaction_type
+        tests:
+          - accepted_values:
+              values: [deposit, withdrawal, transfer, payment, refund, fee, unknown]
+      - name: channel
+        tests:
+          - accepted_values:
+              values: [online, atm, branch, mobile, pos, unknown]
+
+  - name: stg_accounts
+    description: "Account history with SCD Type 2 columns"
+    columns:
+      - name: account_id
+        tests: [not_null]
+      - name: account_type
+        tests:
+          - accepted_values:
+              values: [checking, savings, credit, loan]
+      - name: status
+        tests:
+          - accepted_values:
+              values: [active, frozen, closed, dormant]
+
+  - name: stg_customers
+    description: "Cleaned customer master data"
+    columns:
+      - name: customer_id
+        tests: [unique, not_null]
+      - name: email
+        tests: [unique, not_null]
+      - name: kyc_status
+        tests:
+          - accepted_values:
+              values: [verified, pending, failed]

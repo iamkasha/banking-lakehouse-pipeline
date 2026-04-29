@@ -1,0 +1,25 @@
+banking_lakehouse:
+  target: dev
+  outputs:
+    dev:
+      type: postgres
+      host: localhost
+      port: 5439
+      dbname: warehouse
+      user: warehouse
+      password: warehouse123
+      schema: public
+      threads: 4
+
+    prod:
+      type: synapse
+      driver: "ODBC Driver 18 for SQL Server"
+      server: "{{ env_var('SYNAPSE_SERVER') }}"
+      port: 1433
+      database: "{{ env_var('SYNAPSE_DB') }}"
+      schema: dbo
+      authentication: ServicePrincipal
+      tenant_id:     "{{ env_var('AZURE_TENANT_ID') }}"
+      client_id:     "{{ env_var('AZURE_CLIENT_ID') }}"
+      client_secret: "{{ env_var('AZURE_CLIENT_SECRET') }}"
+      threads: 8
