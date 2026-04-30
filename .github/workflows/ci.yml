@@ -89,6 +89,10 @@ jobs:
       - name: Set up dbt profile
         run: cp dbt/profiles.yml.example dbt/profiles.yml
 
+      - name: dbt deps (install packages)
+        working-directory: dbt
+        run: dbt deps --profiles-dir .
+
       - name: dbt compile (syntax check)
         working-directory: dbt
         run: dbt compile --profiles-dir .
