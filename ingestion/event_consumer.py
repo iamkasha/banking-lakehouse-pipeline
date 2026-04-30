@@ -22,9 +22,6 @@ from typing import Optional
 from confluent_kafka import Consumer, KafkaError
 from dotenv import load_dotenv
 from loguru import logger
-from pyspark.sql import SparkSession
-from pyspark.sql import functions as F
-from pyspark.sql.types import StringType, StructField, StructType
 
 load_dotenv()
 
@@ -37,18 +34,11 @@ TOPICS        = [
     "banking.dbo.merchants",
 ]
 
-RAW_SCHEMA = StructType([
-    StructField("topic",     StringType(), True),
-    StructField("partition", StringType(), True),
-    StructField("offset",    StringType(), True),
-    StructField("key",       StringType(), True),
-    StructField("value",     StringType(), True),   # Debezium envelope JSON
-    StructField("op",        StringType(), True),   # c=create, u=update, d=delete, r=read
-    StructField("ingested_at", StringType(), True),
-])
 
+def build_spark():
+    # Lazy import — PySpark not required at import time (keeps CI lightweight)
+    from pyspark.sql import SparkSession  # noqa: PLC0415
 
-def build_spark() -> SparkSession:
     minio_endpoint   = os.getenv("MINIO_ENDPOINT", "http://localhost:9000")
     minio_access_key = os.getenv("MINIO_ACCESS_KEY", "minioadmin")
     minio_secret_key = os.getenv("MINIO_SECRET_KEY", "minioadmin")
@@ -104,8 +94,22 @@ def parse_debezium_envelope(raw_value: str) -> Optional[dict]:
         return None
 
 
-def flush_to_delta(spark: SparkSession, buffer: list, table: str):
+def flush_to_delta(spark, buffer: list, table: str):
     """Write buffered CDC events to Delta Lake Bronze."""
+    # Lazy imports — PySpark not required at module import time
+    from pyspark.sql import functions as F  # noqa: PLC0415
+    from pyspark.sql.types import StringType, StructField, StructType  # noqa: PLC0415
+
+    raw_schema = StructType([
+        StructField("topic",       StringType(), True),
+        StructField("partition",   StringType(), True),
+        StructField("offset",      StringType(), True),
+        StructField("key",         StringType(), True),
+        StructField("value",       StringType(), True),  # Debezium envelope JSON
+        StructField("op",          StringType(), True),  # c=create u=update d=delete r=read
+        StructField("ingested_at", StringType(), True),
+    ])
+
     if not buffer:
         return
 
@@ -128,7 +132,7 @@ def flush_to_delta(spark: SparkSession, buffer: list, table: str):
     if not rows:
         return
 
-    df = spark.createDataFrame(rows, schema=RAW_SCHEMA)
+    df = spark.createDataFrame(rows, schema=raw_schema)
     df = df.withColumn("ingest_date", F.to_date(F.col("ingested_at")))
 
     path = f"{LAKE_BASE}/bronze/{table}"

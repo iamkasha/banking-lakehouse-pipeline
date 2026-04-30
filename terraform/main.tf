@@ -116,7 +116,7 @@ resource "azurerm_eventhub_namespace" "main" {
   resource_group_name = azurerm_resource_group.main.name
   sku                 = "Standard"
   capacity            = 2
-  kafka_enabled       = true    # Kafka-compatible endpoint
+  # kafka_enabled removed — Kafka endpoint is always enabled on Standard tier in azurerm 3.x
   tags                = local.common_tags
 }
 
