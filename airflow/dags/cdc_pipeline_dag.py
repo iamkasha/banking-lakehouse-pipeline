@@ -21,7 +21,6 @@ from airflow import DAG  # noqa: E402
 from airflow.operators.bash import BashOperator  # noqa: E402
 from airflow.operators.python import PythonOperator, ShortCircuitOperator  # noqa: E402
 from airflow.utils.dates import days_ago  # noqa: E402
-from cdc.debezium.register_connector import check_connector_status  # noqa: E402
 from data_quality.validate import run_validation  # noqa: E402
 from processing.bronze_to_silver.clean_transactions import run as clean_transactions  # noqa: E402
 from processing.bronze_to_silver.clean_accounts import run as clean_accounts  # noqa: E402

@@ -12,7 +12,7 @@ Checks:
   Customers:    not_empty, id_unique, email_unique, kyc_status_valid
 """
 import sys
-from dataclasses import dataclass, field
+from dataclasses import dataclass
 from typing import List
 
 import pandas as pd

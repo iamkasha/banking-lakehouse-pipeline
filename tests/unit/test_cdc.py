@@ -2,7 +2,6 @@
 Unit tests for CDC event parsing and ingestion logic.
 """
 import json
-import pytest
 from ingestion.event_consumer import parse_debezium_envelope, table_from_topic
 
 

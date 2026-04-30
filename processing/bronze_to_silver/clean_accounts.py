@@ -16,7 +16,7 @@ from dotenv import load_dotenv
 from loguru import logger
 from pyspark.sql import SparkSession, DataFrame
 from pyspark.sql import functions as F
-from pyspark.sql.types import DecimalType, StringType, StructField, StructType, TimestampType
+from pyspark.sql.types import DecimalType, TimestampType
 
 load_dotenv()
 

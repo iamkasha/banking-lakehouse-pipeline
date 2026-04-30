@@ -14,7 +14,6 @@ import os
 import psycopg2
 import psycopg2.extras
 from dotenv import load_dotenv
-from loguru import logger
 
 load_dotenv()
 
@@ -51,7 +50,7 @@ def print_report():
     """)
     row = cur.fetchone()
     if row and row["total_transactions"]:
-        print(f"\n📊 Last 30 Days")
+        print("\n📊 Last 30 Days")
         print(f"   Total Transactions : {int(row['total_transactions']):>12,}")
         print(f"   Total Volume       : ${float(row['total_volume']):>14,.2f}")
         print(f"   Avg Txn Value      : ${float(row['avg_transaction_value']):>14,.2f}")
@@ -68,7 +67,7 @@ def print_report():
     """)
     rows = cur.fetchall()
     if rows:
-        print(f"\n🔀 Channel Mix (Last 7 Days)")
+        print("\n🔀 Channel Mix (Last 7 Days)")
         for r in rows:
             print(f"   {r['channel']:<12}: {int(r['count']):>8,} txns | ${float(r['volume']):>14,.2f}")
 
@@ -81,7 +80,7 @@ def print_report():
     """)
     rows = cur.fetchall()
     if rows:
-        print(f"\n👥 Customer Segments")
+        print("\n👥 Customer Segments")
         for r in rows:
             print(f"   {r['customer_segment']:<12}: {int(r['customers']):>6,} customers | "
                   f"avg spend ${float(r['avg_spend']):>10,.2f}")
@@ -95,7 +94,7 @@ def print_report():
     """)
     rows = cur.fetchall()
     if rows:
-        print(f"\n🚨 AML Alerts (Last 7 Days)")
+        print("\n🚨 AML Alerts (Last 7 Days)")
         for r in rows:
             print(f"   {r['alert_type']:<20}: {int(r['alert_count']):>5,} alerts | "
                   f"${float(r['total_amount']):>12,.2f}")
@@ -109,7 +108,7 @@ def print_report():
     """)
     rows = cur.fetchall()
     if rows:
-        print(f"\n🛡️  Fraud Risk Tiers (Yesterday)")
+        print("\n🛡️  Fraud Risk Tiers (Yesterday)")
         for r in rows:
             print(f"   {r['risk_tier']:<10}: {int(r['accounts']):>6,} accounts")
 

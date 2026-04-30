@@ -2,7 +2,6 @@
 Unit tests for data quality validation — banking pipeline.
 """
 import pandas as pd
-import pytest
 from data_quality.validate import (
     validate_transactions,
     validate_accounts,

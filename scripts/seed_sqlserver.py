@@ -6,7 +6,6 @@ import os
 import random
 import uuid
 from datetime import date, datetime, timedelta
-from decimal import Decimal
 
 import pymssql
 from dotenv import load_dotenv
